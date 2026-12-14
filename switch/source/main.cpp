@@ -18,6 +18,8 @@ void drawScreen(bool showControls, const swing::platform::Input& input) {
 
     std::printf("\x1b[13;1HLEFT  %.2f  %.2f", input.move.x, input.move.y);
     std::printf("\x1b[14;1HRIGHT %.2f  %.2f", input.look.x, input.look.y);
+    std::printf("\x1b[15;1HJump:%d Grip:%d Dive:%d Run:%d", input.jump, input.grip, input.dive, input.run);
+    std::printf("\x1b[16;1HWalk:%d Pause:%d Reset:%d Face:%d Zoom:%.0f", input.walk, input.pausePressed, input.resetPressed, input.facePressed, input.zoom);
 
     if (showControls) {
         std::printf("\x1b[17;1HCONTROLS");
