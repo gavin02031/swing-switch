@@ -60,3 +60,10 @@ The native port is being introduced in layers:
 
 First target: stable 30 FPS on Switch Lite with reduced internal resolution and
 quality tiers. 60 FPS is a later optimization target, not a promise at bootstrap.
+
+
+## Full-port preservation rule
+
+The port must preserve the original game's world, art direction, physics, movement, procedural character posing, race mode, checkpoints, records, audio and UI behavior. See [PORT_AUDIT.md](PORT_AUDIT.md) for the source inventory and browser/native compatibility boundaries. The current bootstrap is only the platform foundation; it is not feature parity.
+
+The browser source remains the behavioral reference. Do not replace the original gameplay with newly invented movement or a simplified city. Extract and adapt the existing logic, keeping formulas and state transitions traceable to their original modules.
