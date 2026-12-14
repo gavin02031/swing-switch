@@ -39,20 +39,25 @@ int main(int argc, char** argv) {
     consoleInit(nullptr);
     consoleSetWindow(nullptr, 0, 0, 80, 30);
 
+    // The newer libnx Pad API covers handheld Joy-Cons and standard gamepads.
+    padConfigureInput(1, HidNpadStyleSet_NpadStandard);
+    PadState pad{};
+    padInitializeDefault(&pad);
+
     bool showControls = false;
     drawScreen(showControls);
 
     while (appletMainLoop()) {
-        hidScanInput();
-        const u64 down = hidKeysDown(CONTROLLER_P1_AUTO);
+        padUpdate(&pad);
+        const u64 down = padGetButtonsDown(&pad);
 
-        if (down & KEY_PLUS) {
+        if (down & HidNpadButton_Plus) {
             break;
         }
-        if (down & KEY_A) {
+        if (down & HidNpadButton_A) {
             showControls = true;
             drawScreen(showControls);
-        } else if (down & KEY_B) {
+        } else if (down & HidNpadButton_B) {
             showControls = false;
             drawScreen(showControls);
         }
@@ -60,6 +65,6 @@ int main(int argc, char** argv) {
         consoleUpdate(nullptr);
     }
 
-    consoleExit();
+    consoleExit(nullptr);
     return 0;
 }
