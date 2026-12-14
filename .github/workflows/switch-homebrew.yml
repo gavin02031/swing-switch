@@ -24,7 +24,11 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build native NRO
-        run: make -C switch
+        run: |
+          make -C switch clean
+          make -C switch
+          test -s switch/swing-switch.nro
+          test -s switch/swing-switch.elf
 
       - name: Upload homebrew artifacts
         uses: actions/upload-artifact@v4
@@ -34,3 +38,4 @@ jobs:
           path: |
             switch/swing-switch.nro
             switch/swing-switch.elf
+            switch/swing-switch.nacp
