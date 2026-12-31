@@ -1,0 +1,16 @@
+{
+  "name": "swing-city-threefold",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "three": "0.187.0",
+    "threefold": "git+https://github.com/itsthisjustin/threefold.git#556339d0db9ebe22dfab16f72dcbdaebcf3140f2"
+  },
+  "scripts": {
+    "validate": "threefold validate scene.mjs --json",
+    "project": "threefold build --project-only"
+  }
+}

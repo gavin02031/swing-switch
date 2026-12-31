@@ -1,0 +1,56 @@
+name: ThreeFold scene conversion
+on:
+  workflow_dispatch:
+  push:
+    branches: ['switch/native-port']
+    paths:
+      - 'switch/threefold/**'
+      - 'src/world.js'
+      - '.github/workflows/threefold-conversion.yml'
+permissions:
+  contents: read
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=8192
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install original game dependencies
+        run: npm ci
+      - name: Test portable mesh conversion
+        run: node --test switch/threefold/mesh.test.js
+      - name: Install authoring browser
+        run: npx playwright-core install --with-deps chromium
+      - name: Export original city and reference physics
+        run: node switch/threefold/export.mjs
+      - name: Upload authoring manifest, collision and physics evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: swing-city-conversion-evidence
+          path: |
+            switch/threefold/generated/manifest.json
+            switch/threefold/generated/collision.json
+            switch/threefold/generated/motor-reference.json
+          if-no-files-found: warn
+      - name: Install pinned ThreeFold
+        working-directory: switch/threefold
+        run: npm install --no-audit --no-fund
+      - name: Validate converted city
+        working-directory: switch/threefold
+        run: npm run validate
+      - name: Export native Defold project (not an NRO)
+        working-directory: switch/threefold
+        run: npm run project
+      - name: Upload generated Defold project
+        uses: actions/upload-artifact@v4
+        with:
+          name: swing-city-defold-project
+          path: switch/threefold/.build/project
+          include-hidden-files: true
+          if-no-files-found: error

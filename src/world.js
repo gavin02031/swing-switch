@@ -40,13 +40,13 @@ warm(Object.keys(builders))
 
 // Build the skyline in layers. Yield between districts on small machines
 // so the loader stays responsive while we make the procedural atlases.
-export async function city(ctx,progress){
+export async function city(ctx,progress,{portable=false}={}){
   ctx.expanded=true
   ctx.borough=true
   ctx.crossing=true
   const proof=typeof __CAPTURE__!=='undefined'&&__CAPTURE__&&typeof location!=='undefined'
     ? new URLSearchParams(location.search) : null
-  const pigments=proof?.has('proof')&&proof.has('originalColors') ? null : palette(ctx)
+  const pigments=portable || (proof?.has('proof')&&proof.has('originalColors')) ? null : palette(ctx)
   const order=[manhattan,bridge,river,riverMasts,blocks,landmark,street,trees,uptown,rail,foundry,roofs,
     links,tank,studio,garden,utility,rigging,details,hoists,loft,vapor,borough,downtown,heights,mills,el,sidewalk]
   ctx.readbacks=[]
@@ -54,7 +54,7 @@ export async function city(ctx,progress){
   // Some districts build in workers while the main thread builds the others.
   // Each is added to the stage at its own place in the order.
   const away=new Map(Object.entries(builders).map(([name,builder])=>[builder,name]))
-  const dispatched=perf.now(),shop=workshop(ctx,[...away.values()])
+  const dispatched=perf.now(),shop=portable?null:workshop(ctx,[...away.values()])
   if(shop){
     await shop.started
     perf.span('start workers',dispatched)
@@ -93,8 +93,10 @@ export async function city(ctx,progress){
       const packing=perf.now()
       pack(ctx)
       pigments?.add()
-      ctx.prime?.()
-      send(ctx,sent)
+      if(!portable){
+        ctx.prime?.()
+        send(ctx,sent)
+      }
       perf.span('pack and prime',packing)
       if(progress)await progress((i+1)/order.length)
       start=performance.now()
@@ -106,6 +108,7 @@ export async function city(ctx,progress){
   pigments?.finish()
   for(const read of ctx.readbacks)read()
   ctx.readbacks=null
+  if(portable)return // Exporters need CPU geometry and textures intact, before GPU upload.
   release(ctx)
   began=perf.span('readbacks and release',began)
   ctx.finish()
